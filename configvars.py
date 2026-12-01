@@ -18,5 +18,12 @@ bufferSize = 10
 
 sensorURL = "http://192.168.0.248"
 
-relayPin = 18
-dht11Pin = 5
+relayPin = 18 
+dht11Pin = 5 #needs to be 4 on Pi 1 (OG) with 26 pin GPIO
+dht11PinPi1 = 4
+
+# pins for 2-line I2C LCD
+lcdSDA = 2
+lcdSCL = 3
+# flag for display
+useLCDDisplay = 1

@@ -9,146 +9,68 @@
             font-family: Helvetica;
             display: inline-block;
             margin: 0px auto;
-            text-align: center;
+            text-align: left;
         }
 
         body {
             background-color: rgb(138, 139, 140);
         }
 
-        h1 {
-            color: #0F3376;
-            padding: 2vh;
-        }
-
         label {
-            font-size: 24px;
-            text-decoration: solid;
+            font-size: 28px;
         }
 
-        .jg-label {
-            font-size: 24px;
+        #infoText {
+            font-size: 28px;
+            text-align: left;
             text-decoration: solid;
-        }
-
-        .inputField {
-            border: 1px solid black;
-            border-radius: 4px;
             width: 300px;
-            height: 50px;
-            font-size: 24px;
-            margin: 2px;
+            height: 160px;
+            border: 2px solid #000;
+            background-color: #696968;
+            padding: 10px;
         }
 
-        p {
-            font-size: 1.5rem;
+        #target {
+            font-size: 28px;
         }
 
-        #footer {
-            position: absolute;
-            bottom: 30px;
-            width: 100%;
+        #setButton {
+            font-size: 28px;
         }
 
-        .btn-link-on {
+        .aqua-button {
             display: inline-block;
-            padding: 10px 20px;
-            width: 220px;
-            background-color: green;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            font-size: 24px;
-        }
-
-        .btn-link-on:hover {
-            background-color: darkgreen;
-        }
-
-        .btn-link-off {
-            display: inline-block;
-            padding: 10px 20px;
-            background-color: rgb(209, 3, 3);
-            width: 220px;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            font-size: 24px;
-        }
-
-        .btn-link-off:hover {
-            background-color: rgb(61, 1, 1);
-        }
-
-        input[type=submit] {
-            display: inline-block;
-            background-color: #e7bd3b;
-            width: 220px;
-            border: none;
-            border-radius: 4px;
-            color: white;
-            padding: 10px 30px;
-            text-decoration: none;
-            font-size: 24px;
-            margin: 2px;
+            padding: 8px 20px;
+            font-family: system-ui, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            border: 1px solid #4a90e2;
+            background: linear-gradient(to bottom, #6cb6ff 0%, #1e90ff 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                /* inner highlight */
+                0 2px 4px rgba(0, 0, 0, 0.3);
+            /* outer shadow */
             cursor: pointer;
+            transition: all 0.2s ease;
         }
 
-        .temp-selector {
-            border-radius: 5px;
-            font-size: 24px;
+        /* Hover effect */
+        .aqua-button:hover {
+            background: linear-gradient(to bottom, #82c4ff 0%, #3399ff 100%);
         }
 
-        .button {
-            display: inline-block;
-            background-color: #e7bd3b;
-            border: none;
-            border-radius: 4px;
-            color: white;
-            padding: 16px 40px;
-            text-decoration: none;
-            font-size: 24px;
-            margin: 2px;
-            cursor: pointer;
-        }
-
-        .button2 {
-            background-color: #4286f4;
-        }
-
-        .main-layout {
-            display: flex;
-            flex-direction: column;
-            /* Default: phone/tall layout */
-            align-items: center;
-        }
-
-        .left-column {
-            width: 100%;
-        }
-
-        .right-column {
-            width: 100%;
-        }
-
-        /* Wider than tall */
-        @media (orientation: landscape) {
-            .main-layout {
-                flex-direction: row;
-                justify-content: center;
-                align-items: flex-start;
-                gap: 40px;
-            }
-
-            .left-column {
-                width: 500px;
-            }
-
-            .right-column {
-                width: 300px;
-                padding-top: 30px;
-                /* roughly aligns with content */
-            }
+        /* Active (pressed) effect */
+        .aqua-button:active {
+            background: linear-gradient(to bottom, #1e90ff 0%, #6cb6ff 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.4),
+                0 1px 2px rgba(0, 0, 0, 0.2);
+            transform: translateY(1px);
         }
     </style>
     <!-- <link rel="stylesheet" href="style-new.css"> -->
@@ -182,52 +104,33 @@
         }
 
     </script>
-    <div class="main-layout">
 
-        <div class="left-column">
-            <p><strong>Status: </strong>{boilerStatus} - {orDisplayString}</p>
-            <p><strong>Current Room Temp: </strong>{roomTemp}</p>
-        </div>
-        <div id="footer">
-            <p class="jg-label"><strong>Target Room Temp: </strong>{targetTemp}</p>
-
-            <form action="/">
-                <label>New Temp:</label>
-                <select name="target" id="target" class="temp-selector">
-                    <option value="17">17</option>
-                    <option value="17.5">17.5</option>
-                    <option value="18">18</option>
-                    <option value="18.5">18.5</option>
-                    <option value="19">19</option>
-                    <option value="19.5">19.5</option>
-                    <option value="20">20</option>
-                    <option value="20.5">20.5</option>
-                    <option value="21">21</option>
-                    <option value="21.5">21.5</option>
-                    <option value="22">22</option>
-                </select>
-                <!-- <input type="text" class="inputField" id="target" name="target"><br> -->
-                <input type="submit" value="Set">
-            </form>
-
-
-            <div class="right-column">
-                <p>
-                    <a href="/?override=2" class="btn-link-off">
-                        Turn Heating Off
-                    </a>
-                </p>
-                <p>
-                    <a href="/?override=1" class="btn-link-on">
-                        Turn Heating On
-                    </a>
-                </p>
-
-            </div>
-        </div>
+    <div id="infoText">
+        Temp: {roomTemp}<br>
+        Heating is {boilerStatus}<br>
+        Thermostat: {targetTemp}<br>
+        <form action="/">
+            <label>New Temp:</label>
+            <select name="target" id="target" class="temp-selector">
+                <option value=""></option>
+                <option value="17">17</option>
+                <option value="17.5">17.5</option>
+                <option value="18">18</option>
+                <option value="18.5">18.5</option>
+                <option value="19">19</option>
+                <option value="19.5">19.5</option>
+                <option value="20">20</option>
+                <option value="20.5">20.5</option>
+                <option value="21">21</option>
+                <option value="21.5">21.5</option>
+                <option value="22">22</option>
+            </select>
+            <!-- <input type="text" class="inputField" id="target" name="target"><br> -->
+            <input class="aqua-button" type="submit" value="Set">
+        </form>
     </div>
-        <script>
-    window.history.replaceState({}, "", "/");
+    <script>
+        window.history.replaceState({}, "", "/");
     </script>
 </body>
 

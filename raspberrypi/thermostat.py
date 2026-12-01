@@ -6,9 +6,17 @@ import json
 import requests
 import asyncio
 import RPi.GPIO as GPIO
-import dht11
+#import dht11
+from dht_pi import SensorType, read_retry, read
 from configvars import *
+import platform
 
+if useLCDDisplay == 1:
+    import I2C_LCD_driver
+    lcdDisp = I2C_LCD_driver.lcd()
+
+    lcdDisp.lcd_display_string("Booting....", 1)
+    
 # set up socket for http server
 thisSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 thisSocket.setblocking(False) # need to set non blocking so async works!
@@ -28,8 +36,12 @@ GPIO.setup(relayPin, GPIO.OUT)
 GPIO.output(relayPin, GPIO.LOW)
 
 # added local dht11 rather than using remote sensor
-localTempSensor = dht11.DHT11(pin=dht11Pin)
-
+# use pin 4 if Pi 1
+thisBoard = platform.machine()
+dht11Pin = dht11PinPi1 if thisBoard == "armv6l" else dht11Pin
+dht11PinStr = str(dht11Pin)
+#localTempSensor = dht11.DHT11(pin=dht11Pin)
+#print(f"Using pin {dht11PinStr} for DHT11")
 # try to read most recent target temp from file, otherwise set to 19
 try:
     with open("target.txt","r") as theFile:
@@ -45,6 +57,15 @@ bufferFilled = False
 
 # string for time boiler has been on manual override
 orDisplayString = "Auto"
+
+# function to display into
+def showLCD(string, line):
+    if useLCDDisplay == 1:
+        lcdDisp.lcd_display_string(string, line)
+
+def clearLCD():
+    if useLCDDisplay == 1:
+        lcdDisp.lcd_clear()
 
 # load the html
 def web_page():
@@ -70,13 +91,13 @@ def getTempFromSensor():
         except:
             returnMe = targetTemp # if the sensor stops responding, use whatever the target was last time
     else:
-        sensorReading = localTempSensor.read()
-        if sensorReading.is_valid():
-            theTemp = sensorReading.temperature
-            returnMe = theTemp
-        else:
-            print("Error: %d" % sensorReading.error_code)
-            returnMe = 0
+        reading = read_retry(sensor=SensorType.DHT11, pin=dht11Pin) #sensorReading = localTempSensor.read()
+        #if sensorReading.is_valid():
+        theTemp = reading[1]
+        returnMe = theTemp
+        #else:
+        #    print("Error: %d" % sensorReading.error_code)
+        #    returnMe = 0
     return returnMe
 
 def dechunk(raw):
@@ -198,6 +219,30 @@ async def boilerControl():
                 boilerOnOff = "On"
         await asyncio.sleep(4)
 
+
+dispBoilerStatus = "Off"
+dispTargetTemp = 1
+dispRoomTemp = 1
+    
+async def updateDisplay():
+    global boilerOnOff
+    global dispBoilerStatus
+    global dispTargetTemp
+    global dispRoomTemp
+    while True:
+        roomTemp = getRunningAverage()
+        if dispBoilerStatus != boilerOnOff or dispTargetTemp != targetTemp or dispRoomTemp != roomTemp:
+            print("A variable has changed, updating display...")
+            lcdDisp.lcd_clear()
+            dispLine1 = (f"R: {roomTemp}  T: {targetTemp}")
+            dispLine2 = (f"Heating is {boilerOnOff}")
+            lcdDisp.lcd_display_string(dispLine1,1)
+            lcdDisp.lcd_display_string(dispLine2,2)
+            dispBoilerStatus = boilerOnOff
+            dispTargetTemp = targetTemp
+            dispRoomTemp = roomTemp
+        await asyncio.sleep(3)
+
 # webserver notes:
 # if no arguments are passed in the URL, then return OK
 # arguments structure:
@@ -290,12 +335,14 @@ async def webServer():
         
         await asyncio.sleep(1)
 
+lcdDisp.lcd_clear()
+
 async def main():
     # main function to tie it all togetrher
     asyncio.create_task(getTempLoop())
     asyncio.create_task(boilerControl())
     asyncio.create_task(webServer())
-    # asyncio.create_task(updateDisplay())
+    asyncio.create_task(updateDisplay())
     
 # run main() forever AND EVER AND EVER
 loop = asyncio.new_event_loop()
